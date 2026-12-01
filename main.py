@@ -21,6 +21,7 @@ Proyecto python y Mysql por consola
             - Calificar o ver evidencia
     
 """
+from usuarios import acciones
 
 
 print("""
@@ -28,3 +29,12 @@ Acciones disponibles:
     - registro
     - login
 """)
+
+hazel = acciones.Acciones()
+
+accion = input("¿Que quiere hacer?: ")
+if accion == "registro":
+    hazel.registro()
+
+elif accion == "login":
+    hazel.login()
