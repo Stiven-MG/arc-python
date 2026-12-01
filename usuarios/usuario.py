@@ -48,7 +48,7 @@ class Usuario:
             cursor.execute(sql, usuario)
             database.commit()
             result = [cursor.rowcount, self]
-        except: 
+        except:
             result = [0, self]
         return result
     
