@@ -8,12 +8,12 @@ class Acciones:
         apellidos = input("¿Cuales son tus apellidos?: ")
         email = input("Introduce tu email: ")
         tipodoc = input("""¿Cual es tu tipo de documento?:
-            - Tarjeta de Identidad (TI)
-            - Cédula de Ciudadania (CC)
-            - Libreta Militar (LM)
-            - Pasaporte (PSP)
-            - Cédula de Extranjería (CEXT)    
-                        """)
+        - Tarjeta de Identidad (TI)
+        - Cédula de Ciudadania (CC)
+        - Libreta Militar (LM)
+        - Pasaporte (PSP)
+        - Cédula de Extranjería (CEXT)    
+        """)
         documento = input("Introduce tu numero de documento: ")
         regional = input("¿Cual es la regional que pertenece?: ")
         centro = input("¿Cual es el centro que pertence?: ")
@@ -40,7 +40,7 @@ class Acciones:
             login = usuario.identificar()
 
             if email == login[3]:
-                print(f"\nBienvenid@ {login[1]}, ha ingresado correctamente en el sistema el {login[11]}")
+                print(f"\nBienvenid@ {login[1]}, ha ingresado correctamente en el sistema")
                 self.proximasAcciones(login)
         except Exception as e:
              print(f"\nLogin incorrecto!! Intentalo mas tarde")
