@@ -1,6 +1,6 @@
 -- --------------------------------------------------------
 -- Host:                         127.0.0.1
--- Versión del servidor:         10.4.32-MariaDB - mariadb.org binary distribution
+-- Versión del servidor:         10.4.32-MariaDB - mariadb.org int distribution
 -- SO del servidor:              Win64
 -- HeidiSQL Versión:             12.22.0.7382
 -- --------------------------------------------------------
@@ -24,7 +24,7 @@ USE `arc`;
 DROP TABLE IF EXISTS `areas`;
 CREATE TABLE IF NOT EXISTS `areas` (
   `idArea` int(11) NOT NULL AUTO_INCREMENT,
-  `nombreArea` varchar(500) DEFAULT NULL,
+  `nombreArea` varchar(200) DEFAULT NULL,
   `idUsu_FK` int(11) DEFAULT NULL,
   PRIMARY KEY (`idArea`)
 ) ENGINE=InnoDB AUTO_INCREMENT=61 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -150,7 +150,7 @@ CREATE TABLE IF NOT EXISTS `autoevaluacionfinal` (
 DROP TABLE IF EXISTS `centrosformacion`;
 CREATE TABLE IF NOT EXISTS `centrosformacion` (
   `idCentroF` int(11) NOT NULL AUTO_INCREMENT,
-  `nombreCentroF` varbinary(500) NOT NULL DEFAULT '',
+  `nombreCentroF` varchar(200) NOT NULL DEFAULT '',
   `idRegional_FK` int(11) NOT NULL,
   `idDireccion_FK` int(11) NOT NULL,
   PRIMARY KEY (`idCentroF`),
@@ -166,7 +166,7 @@ CREATE TABLE IF NOT EXISTS `centrosformacion` (
 DROP TABLE IF EXISTS `condicion`;
 CREATE TABLE IF NOT EXISTS `condicion` (
   `idCondicion` int(11) NOT NULL AUTO_INCREMENT,
-  `nombreCondicion` varchar(500) NOT NULL,
+  `nombreCondicion` varchar(200) NOT NULL,
   `valorTotal` decimal(10,4) DEFAULT NULL,
   `valorPorcentaje` int(11) DEFAULT NULL,
   PRIMARY KEY (`idCondicion`)
@@ -178,8 +178,8 @@ CREATE TABLE IF NOT EXISTS `condicion` (
 DROP TABLE IF EXISTS `direcciongeneral`;
 CREATE TABLE IF NOT EXISTS `direcciongeneral` (
   `idDireccion` int(11) NOT NULL AUTO_INCREMENT,
-  `nombreDireccion` varchar(500) DEFAULT NULL,
-  `correo` varchar(500) DEFAULT NULL,
+  `nombreDireccion` varchar(200) DEFAULT NULL,
+  `correo` varchar(200) DEFAULT NULL,
   `numero` int(11) DEFAULT NULL,
   PRIMARY KEY (`idDireccion`)
 ) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -192,7 +192,7 @@ CREATE TABLE IF NOT EXISTS `items` (
   `idItems` int(11) NOT NULL AUTO_INCREMENT,
   `idRegistro_FK` int(11) NOT NULL,
   `idcondicion_FK` int(11) NOT NULL DEFAULT 0,
-  `nombreItem` varbinary(500) NOT NULL DEFAULT '0',
+  `nombreItem` varchar(200) NOT NULL DEFAULT '0',
   `idAsig_FK` int(11) DEFAULT NULL,
   `evidencia1` enum('PNG','PDF','MP4') DEFAULT NULL,
   `evidencia2` enum('PNG','PDF','MP4') DEFAULT NULL,
@@ -215,7 +215,7 @@ CREATE TABLE IF NOT EXISTS `items` (
 DROP TABLE IF EXISTS `municipios`;
 CREATE TABLE IF NOT EXISTS `municipios` (
   `idMuni` int(11) NOT NULL AUTO_INCREMENT,
-  `nombreMuni` varchar(500) NOT NULL,
+  `nombreMuni` varchar(200) NOT NULL,
   `idRegional_FK` int(11) NOT NULL,
   PRIMARY KEY (`idMuni`) USING BTREE,
   KEY `FK_municipios_regionales` (`idRegional_FK`),
@@ -231,13 +231,13 @@ CREATE TABLE IF NOT EXISTS `programa` (
   `idDireccion_FK` int(11) NOT NULL DEFAULT 0,
   `centroRegistro_FK` int(11) NOT NULL DEFAULT 0,
   `idArea_FK` int(11) DEFAULT NULL,
-  `nombreRegistro` varbinary(500) NOT NULL DEFAULT '0',
-  `codigoRegistro` varbinary(500) NOT NULL DEFAULT '0',
-  `version` binary(50) NOT NULL DEFAULT '0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0',
+  `nombreRegistro` varchar(200) NOT NULL DEFAULT '0',
+  `codigoRegistro` varchar(200) NOT NULL DEFAULT '0',
+  `version` int(50) NOT NULL,
   `formacion` enum('Tecnologo') NOT NULL,
   `modalidad` enum('Presencial','Virtual') NOT NULL,
   `oferta` enum('Cerrada','Abierta') NOT NULL,
-  `mesesDuracion` binary(50) NOT NULL DEFAULT '\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0',
+  `mesesDuracion` int(50) NOT NULL DEFAULT,
   `fechainicio` date NOT NULL,
   `fechafinalizacion` date NOT NULL,
   `vigencia` enum('Inactivo','Activo') NOT NULL,
@@ -295,15 +295,15 @@ CREATE TABLE IF NOT EXISTS `rolsena` (
 DROP TABLE IF EXISTS `usuarios`;
 CREATE TABLE IF NOT EXISTS `usuarios` (
   `idUsuarios` int(11) NOT NULL AUTO_INCREMENT,
-  `nombreUsuario` varbinary(500) NOT NULL DEFAULT '',
-  `apellidoUsuario` varbinary(500) NOT NULL DEFAULT '',
-  `correoUsuario` varbinary(500) NOT NULL DEFAULT '',
+  `nombreUsuario` varchar(200) NOT NULL DEFAULT '',
+  `apellidoUsuario` varchar(200) NOT NULL DEFAULT '',
+  `correoUsuario` varchar(200) NOT NULL DEFAULT '',
   `tipoDocumentoU` enum('TI','CC','LM','PSP','CEXT') NOT NULL,
-  `numeroDocumentoU` varbinary(500) NOT NULL DEFAULT '',
+  `numeroDocumentoU` varchar(200) NOT NULL DEFAULT '',
   `idRegional_FK` int(11) NOT NULL,
   `centroUsuario_FK` int(11) NOT NULL DEFAULT 0,
   `idRol_FK` int(11) NOT NULL DEFAULT 0,
-  `claveUsuario` varbinary(500) NOT NULL DEFAULT '',
+  `claveUsuario` varchar(200) NOT NULL DEFAULT '',
   `idArea_FK` int(11) DEFAULT NULL,
   `estadoUsuario` enum('activo','inactivo') NOT NULL,
   PRIMARY KEY (`idUsuarios`),
