@@ -94,7 +94,7 @@ CREATE TABLE IF NOT EXISTS `asignacionusuarios` (
 DROP TABLE IF EXISTS `autoevaluacion`;
 CREATE TABLE IF NOT EXISTS `autoevaluacion` (
   `idAutoevaluacion` int(11) NOT NULL AUTO_INCREMENT,
-  `idRegistro_FK` int(11) DEFAULT NULL,
+  `idRegistro_FK` int(11) NOT NULL,
   `idCondicion_FK` int(11) NOT NULL,
   `idItem_FK` int(11) NOT NULL,
   `idCuestionario_FK` int(11) DEFAULT NULL,
@@ -178,9 +178,9 @@ CREATE TABLE IF NOT EXISTS `condicion` (
 DROP TABLE IF EXISTS `direcciongeneral`;
 CREATE TABLE IF NOT EXISTS `direcciongeneral` (
   `idDireccion` int(11) NOT NULL AUTO_INCREMENT,
-  `nombreDireccion` varchar(200) DEFAULT NULL,
-  `correo` varchar(200) DEFAULT NULL,
-  `numero` int(11) DEFAULT NULL,
+  `nombreDireccion` varchar(200) NOT NULL,
+  `correo` varchar(200) NOT NULL,
+  `numero` int(11) NOT NULL,
   PRIMARY KEY (`idDireccion`)
 ) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
@@ -191,8 +191,8 @@ DROP TABLE IF EXISTS `items`;
 CREATE TABLE IF NOT EXISTS `items` (
   `idItems` int(11) NOT NULL AUTO_INCREMENT,
   `idRegistro_FK` int(11) NOT NULL,
-  `idcondicion_FK` int(11) NOT NULL DEFAULT 0,
-  `nombreItem` varchar(200) NOT NULL DEFAULT '0',
+  `idcondicion_FK` int(11) NOT NULL,
+  `nombreItem` varchar(200) NOT NULL,
   `idAsig_FK` int(11) DEFAULT NULL,
   `evidencia1` enum('PNG','PDF','MP4') DEFAULT NULL,
   `evidencia2` enum('PNG','PDF','MP4') DEFAULT NULL,
@@ -228,16 +228,16 @@ CREATE TABLE IF NOT EXISTS `municipios` (
 DROP TABLE IF EXISTS `programa`;
 CREATE TABLE IF NOT EXISTS `programa` (
   `idRegistro` int(11) NOT NULL AUTO_INCREMENT,
-  `idDireccion_FK` int(11) NOT NULL DEFAULT 0,
-  `centroRegistro_FK` int(11) NOT NULL DEFAULT 0,
+  `idDireccion_FK` int(11) NOT NULL,
+  `centroRegistro_FK` int(11) NOT NULL,
   `idArea_FK` int(11) DEFAULT NULL,
-  `nombreRegistro` varchar(200) NOT NULL DEFAULT '0',
-  `codigoRegistro` varchar(200) NOT NULL DEFAULT '0',
+  `nombreRegistro` varchar(200) NOT NULL,
+  `codigoRegistro` varchar(200) NOT NULL,
   `version` int(50) NOT NULL,
   `formacion` enum('Tecnologo') NOT NULL,
   `modalidad` enum('Presencial','Virtual') NOT NULL,
   `oferta` enum('Cerrada','Abierta') NOT NULL,
-  `mesesDuracion` int(50) NOT NULL DEFAULT,
+  `mesesDuracion` int(50) NOT NULL,
   `fechainicio` date NOT NULL,
   `fechafinalizacion` date NOT NULL,
   `vigencia` enum('Inactivo','Activo') NOT NULL,
@@ -295,15 +295,15 @@ CREATE TABLE IF NOT EXISTS `rolsena` (
 DROP TABLE IF EXISTS `usuarios`;
 CREATE TABLE IF NOT EXISTS `usuarios` (
   `idUsuarios` int(11) NOT NULL AUTO_INCREMENT,
-  `nombreUsuario` varchar(200) NOT NULL DEFAULT '',
-  `apellidoUsuario` varchar(200) NOT NULL DEFAULT '',
-  `correoUsuario` varchar(200) NOT NULL DEFAULT '',
+  `nombreUsuario` varchar(200) NOT NULL,
+  `apellidoUsuario` varchar(200) NOT NULL,
+  `correoUsuario` varchar(200) NOT NULL,
   `tipoDocumentoU` enum('TI','CC','LM','PSP','CEXT') NOT NULL,
-  `numeroDocumentoU` varchar(200) NOT NULL DEFAULT '',
+  `numeroDocumentoU` varchar(200) NOT NULL,
   `idRegional_FK` int(11) NOT NULL,
-  `centroUsuario_FK` int(11) NOT NULL DEFAULT 0,
-  `idRol_FK` int(11) NOT NULL DEFAULT 0,
-  `claveUsuario` varchar(200) NOT NULL DEFAULT '',
+  `centroUsuario_FK` int(11) NOT NULL,
+  `idRol_FK` int(11) NOT NULL,
+  `claveUsuario` varchar(200) NOT NULL,
   `idArea_FK` int(11) DEFAULT NULL,
   `estadoUsuario` enum('activo','inactivo') NOT NULL,
   PRIMARY KEY (`idUsuarios`),
@@ -324,3 +324,4 @@ CREATE TABLE IF NOT EXISTS `usuarios` (
 /*!40014 SET FOREIGN_KEY_CHECKS=IFNULL(@OLD_FOREIGN_KEY_CHECKS, 1) */;
 /*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
 /*!40111 SET SQL_NOTES=IFNULL(@OLD_SQL_NOTES, 1) */;
+
