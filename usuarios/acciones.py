@@ -1,6 +1,5 @@
 import usuarios.usuario as modelo
-
-
+import aseguramiento.acciones
 class Acciones:
     
     def registro(self):
@@ -65,7 +64,8 @@ class Acciones:
 
             if email == login[3]:
                 print(f"\nBienvenid@ {login[1]}, ha ingresado correctamente en el sistema")
-                self.proximasAcciones(login)
+                self.accionesAseguramiento(login)
+
         except Exception as e:
              print(f"\nLogin incorrecto!! Intentalo mas tarde")
 
@@ -74,29 +74,29 @@ class Acciones:
         print("""
         Acciones disponibles:
         - Mostrar registros calificados (1)
-            * Subir Registro (1)
-            * Subir resolucion de calificacion (2)
-            * Atras (3)
         - Mostrar condiciones (2)
-            * Mostar items (1)
-                ~ Subir evidencias (1)
-                ~ Ver evidencias (2)
-                ~ Atras (3)
-            * Atras (2)
         - Mostrar roles evaluadores (3)
-            * Asignar rol evaluador (1)
-            * Atras (2)
         - Autoevaluacion (4) 
-            * Mostrar evidencias (1)
-            * Calificar evidencia (2)
-                ~ Colocar calificacion (1)
-                ~ Ver calificaciones (2)
-                ~ Cambiar calificacion (3)
-                ~ Subir Calificacion (4)
-                ~ Atras (5)
-            * Atras (3)
         - Salir (5)
         """)
+
+        opcion = input("Seleccione una opcion: ")
+        hazEl = aseguramiento.acciones.Acciones()
+
+        if opcion == "1":
+            hazEl.registrocalificado(usuario)
+            self.accionesAseguramiento(usuario)
+        elif opcion == "2":
+            print("\nIngresando opcion 2...")
+        elif opcion == "3":
+            print("\nIngresando opcion 3...")
+        elif opcion == "4":
+            print("\nIngresando opcion 4...")
+        elif opcion == "5":
+            print("\nSaliendo del sistema...")
+            exit()
+        else:
+            print("\nOpcion no valida. Intente nuevamente.")
 
     # def accionesEvaluador(self, usuario):
     #         print("""
