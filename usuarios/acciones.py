@@ -87,11 +87,14 @@ class Acciones:
             hazEl.registrocalificado(usuario)
             self.accionesAseguramiento(usuario)
         elif opcion == "2":
-            print("\nIngresando opcion 2...")
+            hazEl.condiciones(usuario)
+            self.accionesAseguramiento(usuario)
         elif opcion == "3":
-            print("\nIngresando opcion 3...")
+            hazEl.roles(usuario)
+            self.accionesAseguramiento(usuario)
         elif opcion == "4":
-            print("\nIngresando opcion 4...")
+            hazEl.autoevaluacion(usuario)
+            self.accionesAseguramiento(usuario)
         elif opcion == "5":
             print("\nSaliendo del sistema...")
             exit()
