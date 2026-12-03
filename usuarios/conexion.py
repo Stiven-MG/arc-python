@@ -4,7 +4,7 @@ def conectar():
     database = mysql.connector.connect(
         host="localhost",
         user="root",
-        passwd="",
+        passwd="root",
         database="arc",
         port="3306"
     )

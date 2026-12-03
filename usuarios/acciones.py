@@ -1,12 +1,22 @@
 import usuarios.usuario as modelo
 
+
 class Acciones:
+    
     def registro(self):
         print("\nOk!! Vamos a registrarte en el sistema")
 
         nombre = input("¿Cual es tu nombre?: ")
         apellidos = input("¿Cuales son tus apellidos?: ")
-        email = input("Introduce tu email: ")
+        def validarCorreo(correo):
+                return correo.lower().strip().endswith("@soy.sena.edu.co")
+        while True:
+            email = input("Correo institucional: ").strip()
+
+            if validarCorreo(email):
+                break
+            else:
+                print("ERROR: Solo se permiten correos @soy.sena.edu.co")
         tipodoc = input("""¿Cual es tu tipo de documento?:
             - Tarjeta de Identidad (TI)
             - Cédula de Ciudadania (CC)
@@ -59,6 +69,7 @@ class Acciones:
         except Exception as e:
              print(f"\nLogin incorrecto!! Intentalo mas tarde")
 
+    
     def accionesAseguramiento(self, usuario):
         print("""
         Acciones disponibles:
@@ -87,23 +98,23 @@ class Acciones:
         - Salir (5)
         """)
 
-    def accionesEvaluador(self, usuario):
-            print("""
-            Acciones disponibles:
-            - Mostrar condiciones (1)
-                * Mostar items (1)
-                * Atras (2)
-            - Mostrar roles evaluadores (2)
-                * Asignar rol evaluador (1)
-                * Atras (2)
-            - Autoevaluacion (3) 
-                * Mostrar evidencias (1)
-                * Calificar evidencia (2)
-                    ~ Colocar calificacion (1)
-                    ~ Ver calificaciones (2)
-                    ~ Cambiar calificacion (3)
-                    ~ Subir Calificacion (4)
-                    ~ Atras (5)
-                * Atras (3)
-            - Salir (4)
-            """)
+    # def accionesEvaluador(self, usuario):
+    #         print("""
+    #         Acciones disponibles:
+    #         - Mostrar condiciones (1)
+    #             * Mostar items (1)
+    #             * Atras (2)
+    #         - Mostrar roles evaluadores (2)
+    #             * Asignar rol evaluador (1)
+    #             * Atras (2)
+    #         - Autoevaluacion (3) 
+    #             * Mostrar evidencias (1)
+    #             * Calificar evidencia (2)
+    #                 ~ Colocar calificacion (1)
+    #                 ~ Ver calificaciones (2)
+    #                 ~ Cambiar calificacion (3)
+    #                 ~ Subir Calificacion (4)
+    #                 ~ Atras (5)
+    #             * Atras (3)
+    #         - Salir (4)
+    #         """)
