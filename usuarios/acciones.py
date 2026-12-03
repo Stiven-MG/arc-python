@@ -38,13 +38,9 @@ class Acciones:
             - Coordinador (3)
         """)
 
-        area = input("""¿A que área pertenece?: 
-            - Área de Gestión Administrativa (1)
-        """)
-
         password = input("Digita la contraseña: ")
 
-        usuario = modelo.Usuario(nombre, apellidos, email, tipodoc, documento, regional, centro, rol, area, password)
+        usuario = modelo.Usuario(nombre, apellidos, email, tipodoc, documento, regional, centro, rol, password)
         registro = usuario.registrar()
 
         if registro[0] >= 1:
@@ -59,7 +55,7 @@ class Acciones:
             email = input("Introduce tu email: ")
             password = input("Digita la contraseña: ")
 
-            usuario = modelo.Usuario('', '', email, '', '', '', '', '', '', password)
+            usuario = modelo.Usuario('', '', email, '', '', '', '', '', password)
             login = usuario.identificar()
 
             if email == login[3]:

@@ -8,7 +8,7 @@ database = connect[0]
 cursor = connect[1]
 
 class Usuario:
-    def __init__(self, nombre, apellidos, email, tipodoc, documento, regional, centro, rol, area, password):
+    def __init__(self, nombre, apellidos, email, tipodoc, documento, regional, centro, rol, password):
         self.nombre = nombre
         self.apellidos = apellidos
         self.email = email
@@ -17,7 +17,6 @@ class Usuario:
         self.regional = regional
         self.centro = centro
         self.rol = rol
-        self.area = area
         self.password = password
         
 
@@ -38,11 +37,10 @@ class Usuario:
                 centroUsuario_FK,
                 idRol_FK,
                 claveUsuario,
-                idArea_FK,
                 estadoUsuario
             ) 
-            VALUES(%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, 'activo')"""
-        usuario = (self.nombre, self.apellidos, self.email, self.tipodoc, self.documento, self.regional, self.centro, self.rol, cifrado.hexdigest(), self.area)
+            VALUES(%s, %s, %s, %s, %s, %s, %s, %s, %s, 'activo')"""
+        usuario = (self.nombre, self.apellidos, self.email, self.tipodoc, self.documento, self.regional, self.centro, self.rol, cifrado.hexdigest())
 
         try:
             cursor.execute(sql, usuario)
