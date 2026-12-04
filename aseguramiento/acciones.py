@@ -1,5 +1,5 @@
 from aseguramiento.autoevaluacion import Autoevaluacion
-from aseguramiento.autoevaluacion import RegistroCalificado as modelo
+from aseguramiento.autoevaluacion import RegistroCalificado
 from aseguramiento.submenus import MenuCalificacion
 from aseguramiento.submenus import MenuAutoevaluacion
 class Acciones:
@@ -18,7 +18,7 @@ class Acciones:
             documento = input("Introduce el documento de resolucion del registro calificado: ")
             fechaInicio = input("Digite la fecha de inicio (YYYY-MM-DD): ")
 
-            registroCalificado = modelo.RegistroCalificado(usuario[0], documento, fechaInicio)
+            registroCalificado = RegistroCalificado(documento, fechaInicio)
             guardar = registroCalificado.guardar()
 
             if guardar[0] >= 1:
