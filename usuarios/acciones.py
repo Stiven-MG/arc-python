@@ -69,10 +69,10 @@ class Acciones:
     def accionesAseguramiento(self, usuario):
         print("""
         Acciones disponibles:
-        - Mostrar registros calificados (1)
-        - Mostrar condiciones (2)
-        - Mostrar roles evaluadores (3)
-        - Autoevaluacion (4) 
+        - Registros calificados (1)
+        - Autoevaluacion (2)
+        - Roles evaluadores (3)
+        - Calificacion (4) 
         - Salir (5)
         """)
 
@@ -83,13 +83,13 @@ class Acciones:
             hazEl.registrocalificado(usuario)
             self.accionesAseguramiento(usuario)
         elif opcion == "2":
-            hazEl.condiciones(usuario)
+            hazEl.autoevaluacion(usuario)
             self.accionesAseguramiento(usuario)
         elif opcion == "3":
             hazEl.roles(usuario)
             self.accionesAseguramiento(usuario)
         elif opcion == "4":
-            hazEl.autoevaluacion(usuario)
+            hazEl.calificacion(usuario)
             self.accionesAseguramiento(usuario)
         elif opcion == "5":
             print("\nSaliendo del sistema...")
