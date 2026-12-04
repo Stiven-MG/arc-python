@@ -3,6 +3,19 @@ import usuarios.conexion as conexion
 connect = conexion.conectar()
 database = connect[0]
 cursor = connect[1]
+class RegistroCalificado:
+    def __init__(self, documento= "", fechaInicio= ""):
+        self.documento = documento
+        self.fechaInicio = fechaInicio
+
+    def guardar(self):
+        sql = "INSERT INTO registrocalificado (acta,fechaInicio)VALUES(%s, %s)"
+        fechaRegistro = (self.documento, self.fechaInicio)
+
+        cursor.execute(sql, fechaRegistro)
+        database.commit()
+
+        return [cursor.rowcount, self]
 class Autoevaluacion:
 
     def __init__(self, idUsuario):
@@ -10,9 +23,6 @@ class Autoevaluacion:
 
     # CONSULTAR CONDICIONES
     def consultarCondiciones(self):
-
-        connect = conexion.conectar()
-        cursor = connect[1]
 
         sql = """
             SELECT idCondicion, nombreCondicion
@@ -26,9 +36,6 @@ class Autoevaluacion:
 
     # CONSULTAR ITEMS SEGUN LA CONDICION
     def consultarItems(self, idCondicion):
-
-        connect = conexion.conectar()
-        cursor = connect[1]
 
         sql = """
             SELECT idItems, nombreItem
