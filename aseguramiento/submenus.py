@@ -1,6 +1,6 @@
 from aseguramiento.autoevaluacion import Autoevaluacion
 
-class MenuCondiciones:
+class MenuAutoevaluacion:
                     def __init__(self):
                         self.modelo = None
 
@@ -61,7 +61,7 @@ class MenuCondiciones:
                             else:
                                 print("\nOpcion no valida.")
 
-class MenuAutoevaluacion:
+class MenuCalificacion:
                     def __init__(self):
                         self.modelo = None
 
