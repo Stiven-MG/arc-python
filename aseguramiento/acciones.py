@@ -1,40 +1,51 @@
-import aseguramiento.acciones
 from aseguramiento.autoevaluacion import Autoevaluacion
+from aseguramiento.autoevaluacion import RegistroCalificado as modelo
+from aseguramiento.submenus import MenuCalificacion
 from aseguramiento.submenus import MenuAutoevaluacion
-from aseguramiento.submenus import MenuCondiciones
 class Acciones:
     def registrocalificado(self, usuario):
         print(f"\nOk {usuario[1]} !! Te mostrare las opciones existentes:")
         print("""
         Acciones disponibles:  
-            * Subir Registro (1)
-            * Subir resolucion de calificacion (2)
-            * Atras (3)
+            * Agregar Registro (1)
+            * Atras (2)
         """)
         opcion = input("Seleccione una opcion: ")
 
         if opcion == "1":
-            print(f"\nOk, subiremos un registro calificado. Añada un archivo:")
+            print(f"\nOk, subiremos un registro calificado:")
+
+            documento = input("Introduce el documento de resolucion del registro calificado: ")
+            fechaInicio = input("Digite la fecha de inicio (YYYY-MM-DD): ")
+
+            registroCalificado = modelo.RegistroCalificado(usuario[0], documento, fechaInicio)
+            guardar = registroCalificado.guardar()
+
+            if guardar[0] >= 1:
+                print(f"\nPerfecto has guardado el registro calificado: {registroCalificado.documento}")
+            else:
+                print(f"\nNo se ha guardado el registro calificado, lo siento {usuario[1]}")
         elif opcion == "2":
-            print(f"\nOk, subiremos una resolucion de calificacion. Añada un archivo:")
-        elif opcion == "3":
             return
         else:
             print("\nOpcion no valida, intentalo de nuevo")
 
-    def condiciones(self, usuario):
+    def autoevaluacion(self, usuario):
             print(f"\nOk {usuario[1]} !! Te mostrare las opciones existentes:")
             print("""
             Acciones disponibles:  
-                * Ver items (1)
-                * Atras (2)
+                * Crear espacio de autoevaluacion (1)
+                * Ver items (2)
+                * Atras (3)
             """)
             opcion = input("Seleccione una opcion: ")
     
             if opcion == "1":
-                menu = MenuCondiciones()
+                menu = MenuAutoevaluacion()
                 menu.mostrarCondiciones(usuario)
             elif opcion == "2":
+                print(f"\nOk, estos son los items existentes (limite de 10 items):")
+            elif opcion == "3":
                 return
             else:
                 print("\nOpcion no valida, intentalo de nuevo")
@@ -55,22 +66,23 @@ class Acciones:
             else:
                 print("\nOpcion no valida, intentalo de nuevo")
 
-    def autoevaluacion(self, usuario):
-            print(f"\nOk {usuario[1]} !! Te mostrare las opciones existentes:.")
-            print("""
-            Acciones disponibles:  
-                * Mostrar evidencias (1)
-                * Calificar evidencia (2)
-                * Atras (3)
-            """)
-            opcion = input("Seleccione una opcion: ")
+    def calificacion(self, usuario):
+                    print(f"\nOk {usuario[1]} !! Te mostrare las opciones existentes:.")
+                    print("""
+                    Acciones disponibles:  
+                        * Mostrar evidencias (1)
+                        * Calificar evidencia (2)
+                        * Atras (3)
+                    """)
+                    opcion = input("Seleccione una opcion: ")
+            
+                    if opcion == "1":
+                        print(f"\nOk, estos son las evidencias existentes (limite de 10 evidencias):")
+                    elif opcion == "2":
+                        menu = MenuCalificacion()
+                        menu.menuCalificacion(usuario)
+                    elif opcion == "3":
+                        return
+                    else:
+                        print("\nOpcion no valida, intentalo de nuevo")
     
-            if opcion == "1":
-                print(f"\nOk, estos son las evidencias existentes (limite de 10 evidencias):")
-            elif opcion == "2":
-                menu = MenuAutoevaluacion()
-                menu.menuAuto(usuario)
-            elif opcion == "3":
-                return
-            else:
-                print("\nOpcion no valida, intentalo de nuevo")
