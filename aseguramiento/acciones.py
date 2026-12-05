@@ -8,7 +8,8 @@ class Acciones:
         print("""
         Acciones disponibles:  
             * Agregar Registro (1)
-            * Atras (2)
+            * Ver Registros (2)
+            * Atras (3)
         """)
         opcion = input("Seleccione una opcion: ")
 
@@ -85,4 +86,23 @@ class Acciones:
                         return
                     else:
                         print("\nOpcion no valida, intentalo de nuevo")
+
+    def renovacion(self, usuario):
+                        print(f"\nOk {usuario[1]} !! Te mostrare las opciones existentes:.")
+                        print("""
+                        Acciones disponibles:  
+                            * Crear espacio de autoevaluacion (1)
+                            * Ver items (2)
+                            * Atras (3)
+                        """)
+                        opcion = input("Seleccione una opcion: ")
+                
+                        if opcion == "1":
+                            print(f"\nOk, estos son las evidencias existentes (limite de 10 evidencias):")
+                        elif opcion == "2":
+                            print(f"\nOk, estos son los items existentes (limite de 10 items):")
+                        elif opcion == "3":
+                            return
+                        else:
+                            print("\nOpcion no valida, intentalo de nuevo")
     
