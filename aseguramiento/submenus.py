@@ -3,10 +3,28 @@ from aseguramiento.autoevaluacion import Autoevaluacion
 class MenuAutoevaluacion:
                     def __init__(self):
                         self.modelo = None
-
-                    def mostrarCondiciones(self, usuario):
-
+                    #Programas
+                    def consultarProgramas(self, usuario):
+                    
                         self.modelo = Autoevaluacion(usuario[0])
+
+                        registros = self.modelo.consultarProgramas()
+
+                        if not registros:
+                            print("\nNo existen programas disponibles.")
+                            return
+
+                        print("\nREGISTROS DISPONIBLES")
+
+                        for registro in registros:
+                            print(f"Registro: {registro}")
+
+                        idRegistro = input("\nSeleccione el ID del programa: ")
+                        
+                        self.mostrarCondiciones(idRegistro, usuario)
+
+                    # Condiciones
+                    def mostrarCondiciones(self, idRegistro, usuario):
 
                         condiciones = self.modelo.consultarCondiciones()
 
@@ -30,10 +48,12 @@ class MenuAutoevaluacion:
 
                         idItem = input("\nSeleccione el ID del item: ")
 
-                        self.menuMostrar(idCondicion, idItem, usuario)
+                        self.menuMostrar(idRegistro, idCondicion, idItem, usuario)
 
-                    def menuMostrar(self, idCondicion, idItem, usuario):
-
+                    #items
+                    def menuMostrar(self, idRegistro, idCondicion, idItem, usuario):
+                        
+                        print(f"\nPrograma seleccionada: {idRegistro}")
                         print(f"\nCondicion seleccionada: {idCondicion}")
                         print(f"Item seleccionado: {idItem}")
 
@@ -50,16 +70,59 @@ class MenuAutoevaluacion:
                             opcion = input("Seleccione una opcion: ")
 
                             if opcion == "1":
-                                print("\nSubir evidencia...")
-
+                                print(f"\nOk, subiremos una evidencia:")
+                                self.registrarEvidencias(idRegistro, idCondicion, idItem)
+                            
                             elif opcion == "2":
-                                print("\nVer evidencias...")
+                                print("\nMostrando evidencias...")
 
                             elif opcion == "3":
                                 return
-
+                    
                             else:
                                 print("\nOpcion no valida.")
+
+                    def registrarEvidencias(self, idRegistro, idCondicion, idItem):
+
+                        evidencias = {}
+
+                        # Archivo 1 obligatorio
+                        archivo = input("Ingrese la evidencia 1 (obligatorio): ")
+
+                        while not archivo.strip():
+                            print("La evidencia 1 es obligatoria.")
+                            archivo = input("Ingrese evidencia 1: ")
+
+                        evidencias["evidencia1"] = archivo
+
+                        # Archivos adicionales opcionales
+                        for i in range(2, 6):
+
+                            respuesta = input(f"¿Desea agregar el archivo {i}? (Y/N): ").lower()
+
+                            if respuesta != "y":
+                                break
+
+                            archivo = input(f"Ingrese evidencia {i}: ")
+
+                            evidencias[f"evidencia{i}"] = archivo
+
+                        resultado = self.modelo.guardarEvidencias(
+                            idRegistro,
+                            idCondicion,
+                            idItem,
+                            evidencias
+                        )
+
+                        if resultado is not False and resultado > 0:
+                            print("\n¡Evidencias guardadas correctamente!")
+
+                        elif resultado == 0:
+                            print("\nNo se realizaron cambios.")
+
+                        else:
+                            print("\nNo fue posible guardar las evidencias.")
+                    
 
 class MenuCalificacion:
                     def __init__(self):
@@ -129,3 +192,4 @@ class MenuCalificacion:
 
                             else:
                                 print("\nOpcion no valida.")
+
