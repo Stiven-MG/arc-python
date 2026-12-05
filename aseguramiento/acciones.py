@@ -41,10 +41,10 @@ class Acciones:
             opcion = input("Seleccione una opcion: ")
     
             if opcion == "1":
-                menu = MenuAutoevaluacion()
-                menu.mostrarCondiciones(usuario)
+                print(f"\nOk, crearemos un espacio de autoevaluacion:")
             elif opcion == "2":
-                print(f"\nOk, estos son los items existentes (limite de 10 items):")
+                menu = MenuAutoevaluacion()
+                menu.consultarProgramas(usuario)
             elif opcion == "3":
                 return
             else:
