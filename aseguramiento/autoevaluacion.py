@@ -22,6 +22,20 @@ class Autoevaluacion:
         self.idUsuario = idUsuario
 
     # CONSULTAR CONDICIONES
+    def consultarProgramas(self):
+
+        sql = """
+            SELECT idRegistro, nombreRegistro, codigoRegistro
+            FROM programa  
+            WHERE centroRegistro_FK = 1
+        """
+
+        cursor.execute(sql)
+        registros = cursor.fetchall()
+
+        return registros
+
+    # CONSULTAR CONDICIONES
     def consultarCondiciones(self):
 
         sql = """
@@ -47,3 +61,41 @@ class Autoevaluacion:
         items = cursor.fetchall()
 
         return items
+
+    def guardarEvidencias(self, idRegistro, idCondicion, idItem, evidencias):
+        columnasPermitidas = [
+        "evidencia1",
+        "evidencia2",
+        "evidencia3",
+        "evidencia4",
+        "evidencia5"
+        ]
+
+        if not evidencias or not all(
+        campo in columnasPermitidas for campo in evidencias
+        ):
+            return False
+
+        campos = ", ".join(
+            f"{campo} = %s" for campo in evidencias
+        )
+
+        valores = list(evidencias.values())
+
+        sql = f"""
+            UPDATE items
+            SET {campos}
+            WHERE idItems = %s
+            AND idcondicion_FK = %s
+            AND idRegistro_FK = %s
+        """
+        valores = list(evidencias.values())
+        valores.extend([idItem, idCondicion, idRegistro])
+        try:
+            cursor.execute(sql, valores)
+            database.commit()
+
+            return cursor.rowcount
+        except Exception as e:
+            print(f"Error al guardar evidencias: {e}")
+            return False
