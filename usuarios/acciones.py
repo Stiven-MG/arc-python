@@ -73,7 +73,8 @@ class Acciones:
         - Autoevaluacion (2)
         - Roles evaluadores (3)
         - Calificacion (4) 
-        - Salir (5)
+        - Renovacion de registro calificado (5)
+        - Salir (6)
         """)
 
         opcion = input("Seleccione una opcion: ")
@@ -92,6 +93,9 @@ class Acciones:
             hazEl.calificacion(usuario)
             self.accionesAseguramiento(usuario)
         elif opcion == "5":
+            hazEl.renovacion(usuario)
+            self.accionesAseguramiento(usuario)
+        elif opcion == "6":
             print("\nSaliendo del sistema...")
             exit()
         else:
