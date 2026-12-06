@@ -27,10 +27,33 @@ class Acciones:
             else:
                 print(f"\nNo se ha guardado el registro calificado, lo siento {usuario[1]}")
         elif opcion == "2":
+            print("\nOk, estos son los registros calificados existentes:")
+            self.listarRegistros(usuario)
+        elif opcion == "3":
             return
         else:
             print("\nOpcion no valida, intentalo de nuevo")
 
+    def listarRegistros(self, usuario):
+        modelo = RegistroCalificado()
+
+        registros = modelo.listarRegistros(usuario[7])
+
+        if not registros:
+            print("\nNo existen programas disponibles para este centro.")
+            return
+
+        print("\nPROGRAMAS DISPONIBLES")
+
+        for registro in registros:
+            print(f"""
+            ID: {registro[0]}
+            Programa: {registro[1]}
+            Codigo: {registro[2]}
+            Modalidad: {registro[3]}
+            Version: {registro[4]}
+            """)
+            
     def autoevaluacion(self, usuario):
             print(f"\nOk {usuario[1]} !! Te mostrare las opciones existentes:")
             print("""
@@ -44,8 +67,8 @@ class Acciones:
             if opcion == "1":
                 print(f"\nOk, crearemos un espacio de autoevaluacion:")
             elif opcion == "2":
-                menu = MenuAutoevaluacion()
-                menu.consultarProgramas(usuario)
+                print("\nOk, estos son los programas disponibles:")
+                self.listarRegistros(usuario)
             elif opcion == "3":
                 return
             else:

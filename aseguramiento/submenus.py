@@ -8,7 +8,9 @@ class MenuAutoevaluacion:
                     
                         self.modelo = Autoevaluacion(usuario[0])
 
-                        registros = self.modelo.consultarProgramas()
+                        idCentro = usuario[7]
+
+                        registros = self.modelo.consultarProgramas(idCentro)
 
                         if not registros:
                             print("\nNo existen programas disponibles.")

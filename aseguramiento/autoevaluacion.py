@@ -16,6 +16,17 @@ class RegistroCalificado:
         database.commit()
 
         return [cursor.rowcount, self]
+
+    def listarRegistros(self, idCentro):
+        sql = """SELECT idRegistro, nombreRegistro, codigoRegistro, modalidad, `version`
+        FROM programa 
+        WHERE centroRegistro_FK = %s"""
+
+        cursor.execute(sql, (idCentro,))
+        result = cursor.fetchall()
+
+        return result   
+    
 class Autoevaluacion:
 
     def __init__(self, idUsuario):
