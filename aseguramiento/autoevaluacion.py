@@ -110,15 +110,15 @@ class Autoevaluacion:
             return [False, f"Error al crear el espacio: {error}"]
 
     # CONSULTAR PROGRAMAS 
-    def consultarProgramas(self):
+    def consultarProgramas(self, idCentro):
 
         sql = """
             SELECT idRegistro, nombreRegistro, codigoRegistro
             FROM programa  
-            WHERE centroRegistro_FK = 1
+            WHERE centroRegistro_FK = %s
         """
 
-        cursor.execute(sql)
+        cursor.execute(sql, (idCentro,))
         registros = cursor.fetchall()
 
         return registros
@@ -187,3 +187,14 @@ class Autoevaluacion:
         except Exception as e:
             print(f"Error al guardar evidencias: {e}")
             return False
+
+class Roles:
+     def listarRoles(self):
+        sql = """
+            SELECT idrolsena, nombreSena
+            FROM rolsena
+        """
+        cursor.execute(sql)
+        roles = cursor.fetchall()
+
+        return roles

@@ -1,5 +1,6 @@
 from aseguramiento.autoevaluacion import Autoevaluacion
 from aseguramiento.autoevaluacion import RegistroCalificado
+from aseguramiento.autoevaluacion import Roles
 from aseguramiento.submenus import MenuCalificacion
 from aseguramiento.submenus import MenuAutoevaluacion
 class Acciones:
@@ -84,14 +85,24 @@ class Acciones:
             print(f"\nOk {usuario[1]} !! Te mostrare las opciones existentes:.")
             print("""
             Acciones disponibles:  
-                * Asignar rol evaluador (1)
-                * Atras (2)
+                * Mostrar roles evaluadores (1)
+                * Asignar rol evaluador (2)
+                * Atras (3)
             """)
             opcion = input("Seleccione una opcion: ")
     
             if opcion == "1":
-                print(f"\nOk, estos son los roles existentes (limite de 10 roles):")
+                print(f"\nOk, estos son los roles existentes:")
+                modelo = Roles()
+                roles = modelo.listarRoles()
+                if roles:
+                    for rol in roles:
+                        print(f"ID: {rol[0]} | Rol: {rol[1]}")
+                else:
+                    print("No hay roles registrados.")
             elif opcion == "2":
+                print("\nOk")
+            elif opcion == "3":
                 return
             else:
                 print("\nOpcion no valida, intentalo de nuevo")
