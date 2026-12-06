@@ -101,12 +101,12 @@ class Acciones:
                 else:
                     print("No hay roles registrados.")
             elif opcion == "2":
-                print("\nOk")
+                print(f"\nOk, asignaremos roles:")
             elif opcion == "3":
                 return
             else:
                 print("\nOpcion no valida, intentalo de nuevo")
-
+    
     def calificacion(self, usuario):
                     print(f"\nOk {usuario[1]} !! Te mostrare las opciones existentes:.")
                     print("""

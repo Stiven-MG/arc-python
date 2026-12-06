@@ -85,6 +85,11 @@ class Autoevaluacion:
                 VALUES (%s, %s)
             """
 
+            sqlAsignacion = """
+                INSERT INTO asignacionusuarios (idUsuario_FK, idEvidencia_FK)
+                VALUES (%s, %s)
+            """
+
             for item in items:
 
                 cursor.execute(
@@ -97,6 +102,11 @@ class Autoevaluacion:
                 cursor.execute(
                     sqlAutoevaluacion,
                     (idEvidencia, self.idUsuario)
+                )
+
+                cursor.execute(
+                    sqlAsignacion,
+                    (self.idUsuario, idEvidencia)
                 )
 
             database.commit()
@@ -189,7 +199,7 @@ class Autoevaluacion:
             return False
 
 class Roles:
-     def listarRoles(self):
+    def listarRoles(self):
         sql = """
             SELECT idrolsena, nombreSena
             FROM rolsena
@@ -198,3 +208,120 @@ class Roles:
         roles = cursor.fetchall()
 
         return roles
+
+    def consultarProgramas(self, idCentro):
+    
+            sql = """
+                SELECT idRegistro, nombreRegistro, codigoRegistro
+                FROM programa  
+                WHERE centroRegistro_FK = %s
+            """
+    
+            cursor.execute(sql, (idCentro,))
+            registros = cursor.fetchall()
+    
+            return registros
+    
+    # CONSULTAR CONDICIONES
+    def consultarCondiciones(self):
+    
+        sql = """
+            SELECT idCondicion, nombreCondicion
+            FROM condicion
+        """
+
+        cursor.execute(sql)
+        condiciones = cursor.fetchall()
+
+        return condiciones
+
+    # CONSULTAR ITEMS SEGUN LA CONDICION
+    def consultarItems(self, idCondicion):
+
+        sql = """
+            SELECT idItems, nombreItem
+            FROM items
+            WHERE idcondicion_FK = %s
+        """
+
+        cursor.execute(sql, (idCondicion,))
+        items = cursor.fetchall()
+
+        return items
+
+    def guardarRoles(self, idRegistro, idCondicion, idItem, asignaciones):
+        columnasPermitidas = [
+        "idAsigCf_FK1",
+        "idAsigCf_FK2",
+        "idAsigCf_FK3",
+        "idAsigCf_FK4"
+        ]
+
+        if not asignaciones or not all(
+        campo in columnasPermitidas for campo in asignaciones
+        ):
+            return False
+
+        campos = ", ".join(
+            f"{campo} = %s" for campo in asignaciones
+        )
+
+        valores = list(asignaciones.values())
+
+        sql = f"""
+            UPDATE items
+            SET {campos}
+            WHERE idItems = %s
+            AND idRegistro_FK = %s
+        """
+        valores = list(asignaciones.values())
+        valores.extend([idItem, idCondicion, idRegistro])
+        try:
+            cursor.execute(sql, valores)
+            database.commit()
+
+            return cursor.rowcount
+        except Exception as e:
+            print(f"Error al guardar asignaciones: {e}")
+            return False
+
+    def registrarEvidencias(self, idRegistro, idCondicion, idItem):
+    
+            asignaciones = {}
+    
+            # Archivo 1 obligatorio
+            archivo = input("Ingrese la evidencia 1 (obligatorio): ")
+    
+            while not archivo.strip():
+                print("La evidencia 1 es obligatoria.")
+                archivo = input("Ingrese evidencia 1: ")
+    
+            asignaciones["idAsigCf_FK1"] = archivo
+    
+            # Archivos adicionales opcionales
+            for i in range(2, 6):
+    
+                respuesta = input(f"¿Desea agregar el archivo {i}? (Y/N): ").lower()
+    
+                if respuesta != "y":
+                    break
+    
+                archivo = input(f"Ingrese evidencia {i}: ")
+    
+                asignaciones[f"idAsigCf_FK{i}"] = archivo
+    
+            resultado = self.modelo.guardarAsignaciones(
+                idRegistro,
+                idCondicion,
+                idItem,
+                asignaciones
+            )
+    
+            if resultado is not False and resultado > 0:
+                print("\n¡Evidencias guardadas correctamente!")
+    
+            elif resultado == 0:
+                print("\nNo se realizaron cambios.")
+    
+            else:
+                print("\nNo fue posible guardar las evidencias.")
