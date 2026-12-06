@@ -65,10 +65,16 @@ class Acciones:
             opcion = input("Seleccione una opcion: ")
     
             if opcion == "1":
-                print(f"\nOk, crearemos un espacio de autoevaluacion:")
+                codigo = input("Ingrese el código del programa: ")
+                autoevaluacion = Autoevaluacion(usuario[0])
+                resultado = autoevaluacion.crearEspacio(codigo)
+                if resultado[0]:
+                    print(f"\n{resultado[1]}")
+                else:
+                    print(f"\n{resultado[1]}")
             elif opcion == "2":
-                print("\nOk, estos son los programas disponibles:")
-                self.listarRegistros(usuario)
+                menu = MenuAutoevaluacion()
+                menu.consultarProgramas(usuario)
             elif opcion == "3":
                 return
             else:
