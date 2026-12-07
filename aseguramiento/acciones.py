@@ -1,6 +1,74 @@
-from aseguramiento.autoevaluacion import Autoevaluacion, RegistroCalificado, Roles
+from aseguramiento.autoevaluacion import Autoevaluacion, RegistroCalificado, Roles, Renovacion
 from aseguramiento.submenus import MenuCalificacion, MenuAutoevaluacion, MenuRoles
 class Acciones:
+
+    def mostrarMenu(self, usuario):
+        idRol = usuario[8] 
+
+        if idRol == 1:
+            self.menuAseguramiento(usuario)
+        else:
+            self.menuEvaluador(usuario)
+
+    def menuAseguramiento(self, usuario):
+
+        while True:
+            print("""
+            ===== ASEGURAMIENTO DE CALIDAD =====
+
+            1. Registros calificados
+            2. Autoevaluacion
+            3. Roles evaluadores
+            4. Calificacion
+            5. Renovacion de registro calificado
+            6. Cerrar sesion
+            """)
+
+            opcion = input("Seleccione una opcion: ")
+
+            if opcion == "1":
+                self.registrocalificado(usuario)
+
+            elif opcion == "2":
+                self.autoevaluacion(usuario)
+
+            elif opcion == "3":
+                self.roles(usuario)
+
+            elif opcion == "4":
+                self.calificacion(usuario)
+
+            elif opcion == "5":
+                self.renovacion(usuario)
+
+            elif opcion == "6":
+                print("\nCerrando sesion...")
+                return
+
+            else:
+                print("\nOpcion no valida.")
+    def menuEvaluador(self, usuario):
+
+        while True:
+            print("""
+            ===== MENU EVALUADOR =====
+
+            1. Calificacion
+            2. Cerrar sesion
+            """)
+
+            opcion = input("Seleccione una opcion: ")
+
+            if opcion == "1":
+                self.calificacion(usuario)
+
+            elif opcion == "2":
+                print("\nCerrando sesion...")
+                return
+
+            else:
+                print("\nOpcion no valida.")
+
     def registrocalificado(self, usuario):
         print(f"\nOk {usuario[1]} !! Te mostrare las opciones existentes:")
         print("""
@@ -145,22 +213,79 @@ class Acciones:
             else:
                 print("\nOpción no válida, inténtalo de nuevo.")
 
-    def renovacion(self, usuario):
-                        print(f"\nOk {usuario[1]} !! Te mostrare las opciones existentes:.")
-                        print("""
-                        Acciones disponibles:  
-                            * Crear espacio de autoevaluacion (1)
-                            * Ver items (2)
-                            * Atras (3)
-                        """)
-                        opcion = input("Seleccione una opcion: ")
-                
-                        if opcion == "1":
-                            print(f"\nOk, estos son las evidencias existentes (limite de 10 evidencias):")
-                        elif opcion == "2":
-                            print(f"\nOk, estos son los items existentes (limite de 10 items):")
-                        elif opcion == "3":
-                            return
-                        else:
-                            print("\nOpcion no valida, intentalo de nuevo")
     
+    def renovacion(self, usuario):
+
+        renovacion = Renovacion()
+
+        while True:
+            print(f"\nOk {usuario[1]} !! Te mostrare las opciones existentes:")
+            print("""
+                Acciones disponibles:
+                    * Crear espacio de autoevaluacion (1)
+                    * Ver items (2)
+                    * Atras (3)
+            """)
+
+            opcion = input("Seleccione una opcion: ")
+
+            if opcion == "1":
+
+                print("\nREGISTROS DISPONIBLES")
+
+                # Aquí utilizas tu método existente para consultar registros.
+                registros = Autoevaluacion(usuario[0]).consultarRegistros(usuario[0])
+
+                if not registros:
+                    print("\nNo hay registros disponibles.")
+                    continue
+
+                for registro in registros:
+                    print(f"ID: {registro[0]} - Programa: {registro[1]}")
+
+                idRegistro = input("\nSeleccione el ID del programa: ")
+
+                tipos = renovacion.consultarRenovaciones(idRegistro)
+                existentes = [r[0] for r in tipos]
+
+                disponibles = []
+
+                if "Primera" not in existentes:
+                    disponibles.append("Primera")
+
+                if "Segunda" not in existentes:
+                    disponibles.append("Segunda")
+
+                if not disponibles:
+                    print("\nEste registro ya tiene sus dos autoevaluaciones.")
+                    continue
+
+                print("\nTIPOS DE AUTOEVALUACION DISPONIBLES")
+
+                for i, tipo in enumerate(disponibles, 1):
+                    print(f"{tipo} ({i})")
+
+                seleccion = input("\nSeleccione el tipo: ")
+
+                if not seleccion.isdigit() or not 1 <= int(seleccion) <= len(disponibles):
+                    print("\nOpcion no valida.")
+                    continue
+
+                tipo = disponibles[int(seleccion) - 1]
+
+                fechaInicio = input("Ingrese la fecha de inicio (YYYY-MM-DD): ")
+
+                renovacion.crearRenovacion(
+                    idRegistro,
+                    tipo,
+                    fechaInicio
+                )
+
+            elif opcion == "2":
+                print("\nAqui mostraremos los items de la renovacion.")
+
+            elif opcion == "3":
+                return
+
+            else:
+                print("\nOpcion no valida, intentalo de nuevo.")

@@ -528,9 +528,6 @@ class Calificacion:
             if not calificacionActual:
                 return [False, "No existe el registro de autoevaluación."]
 
-            if calificacionActual[0] is not None:
-                return [False, "Ya has registrado una calificación para esta evidencia."]
-
             sql = f"""
                 UPDATE autoevaluacion
                 SET {campo} = %s
@@ -551,3 +548,44 @@ class Calificacion:
             database.rollback()
             print("Error:", error)
             return [False, "Ocurrió un error al guardar la calificación."]
+
+class Renovacion:
+    def crearRenovacion(self, idRegistro, tipoAutoevaluacion, fechaInicio):
+
+        renovaciones = self.consultarRenovaciones(idRegistro)
+
+        existentes = [r[0] for r in renovaciones]
+
+        if tipoAutoevaluacion in existentes:
+            print("\nEsta autoevaluación ya fue creada.")
+            return False
+
+        sql = """
+            INSERT INTO renovacion
+            (idRegistro_FK, tipoAutoevaluacion, fechaInicio)
+            VALUES (%s, %s, %s)
+        """
+
+        try:
+            cursor.execute(sql, (idRegistro, tipoAutoevaluacion, fechaInicio))
+            database.commit()
+
+            print("\n¡Espacio de autoevaluación creado correctamente!")
+            return True
+
+        except Exception as e:
+            database.rollback()
+            print(f"\nError al crear la autoevaluación: {e}")
+            return False
+
+    
+    def consultarRenovaciones(self, idRegistro):
+        sql = """
+            SELECT tipoAutoevaluacion
+            FROM renovacion
+            WHERE idRegistro_FK = %s
+        """
+
+        cursor.execute(sql, (idRegistro,))
+        return cursor.fetchall()
+

@@ -60,64 +60,8 @@ class Acciones:
 
             if email == login[3]:
                 print(f"\nBienvenid@ {login[1]}, ha ingresado correctamente en el sistema")
-                self.accionesAseguramiento(login)
+                hazEl = aseguramiento.acciones.Acciones()
+                hazEl.mostrarMenu(login)
 
         except Exception as e:
              print(f"\nLogin incorrecto!! Intentalo mas tarde")
-
-    
-    def accionesAseguramiento(self, usuario):
-        print("""
-        Acciones disponibles:
-        - Registros calificados (1)
-        - Autoevaluacion (2)
-        - Roles evaluadores (3)
-        - Calificacion (4) 
-        - Renovacion de registro calificado (5)
-        - Salir (6)
-        """)
-
-        opcion = input("Seleccione una opcion: ")
-        hazEl = aseguramiento.acciones.Acciones()
-
-        if opcion == "1":
-            hazEl.registrocalificado(usuario)
-            self.accionesAseguramiento(usuario)
-        elif opcion == "2":
-            hazEl.autoevaluacion(usuario)
-            self.accionesAseguramiento(usuario)
-        elif opcion == "3":
-            hazEl.roles(usuario)
-            self.accionesAseguramiento(usuario)
-        elif opcion == "4":
-            hazEl.calificacion(usuario)
-            self.accionesAseguramiento(usuario)
-        elif opcion == "5":
-            hazEl.renovacion(usuario)
-            self.accionesAseguramiento(usuario)
-        elif opcion == "6":
-            print("\nSaliendo del sistema...")
-            exit()
-        else:
-            print("\nOpcion no valida. Intente nuevamente.")
-
-    # def accionesEvaluador(self, usuario):
-    #         print("""
-    #         Acciones disponibles:
-    #         - Mostrar condiciones (1)
-    #             * Mostar items (1)
-    #             * Atras (2)
-    #         - Mostrar roles evaluadores (2)
-    #             * Asignar rol evaluador (1)
-    #             * Atras (2)
-    #         - Autoevaluacion (3) 
-    #             * Mostrar evidencias (1)
-    #             * Calificar evidencia (2)
-    #                 ~ Colocar calificacion (1)
-    #                 ~ Ver calificaciones (2)
-    #                 ~ Cambiar calificacion (3)
-    #                 ~ Subir Calificacion (4)
-    #                 ~ Atras (5)
-    #             * Atras (3)
-    #         - Salir (4)
-    #         """)
