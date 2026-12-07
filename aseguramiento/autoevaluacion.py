@@ -1,31 +1,95 @@
 import usuarios.conexion as conexion
+from datetime import datetime, timedelta
+import calendar
 
 connect = conexion.conectar()
 database = connect[0]
 cursor = connect[1]
+
+
 class RegistroCalificado:
-    def __init__(self, documento= "", fechaInicio= ""):
+
+    def __init__(self, documento="", fechaInicio=""):
         self.documento = documento
         self.fechaInicio = fechaInicio
 
-    def guardar(self):
-        sql = "INSERT INTO registrocalificado (acta,fechaInicio)VALUES(%s, %s)"
-        fechaRegistro = (self.documento, self.fechaInicio)
+    def sumarMeses(self, fecha, meses):
 
-        cursor.execute(sql, fechaRegistro)
+        mes = fecha.month - 1 + meses
+        anio = fecha.year + mes // 12
+        mes = mes % 12 + 1
+
+        dia = min(
+            fecha.day,
+            calendar.monthrange(anio, mes)[1]
+        )
+
+        return fecha.replace(
+            year=anio,
+            month=mes,
+            day=dia
+        )
+
+    def calcularFecha(self):
+
+        fechaInicio = datetime.strptime(
+            self.fechaInicio, "%Y-%m-%d"
+        ).date()
+        fechaFinal = self.sumarMeses(fechaInicio, 84)
+        fechaRenovacion = fechaFinal - timedelta(days=367)
+        primeraAutoevaluacion = self.sumarMeses(fechaInicio, 30)
+        segundaAutoevaluacion = self.sumarMeses(fechaInicio, 60)
+
+        return (
+            fechaFinal,
+            fechaRenovacion,
+            primeraAutoevaluacion,
+            segundaAutoevaluacion
+        )
+
+    def guardar(self):
+
+        fechas = self.calcularFecha()
+
+        sql = """
+            INSERT INTO registrocalificado
+            (
+                acta,
+                fechaInicio,
+                fechaFinal,
+                fechaRN,
+                fechaAV1,
+                fechaAV2
+            )
+            VALUES (%s, %s, %s, %s, %s, %s)
+        """
+
+        datos = (
+            self.documento,
+            self.fechaInicio,
+            fechas[0],
+            fechas[1],
+            fechas[2],
+            fechas[3]
+        )
+
+        cursor.execute(sql, datos)
         database.commit()
 
         return [cursor.rowcount, self]
 
     def listarRegistros(self, idCentro):
-        sql = """SELECT idRegistro, nombreRegistro, codigoRegistro, modalidad, `version`
-        FROM programa 
-        WHERE centroRegistro_FK = %s"""
+
+        sql = """
+            SELECT idRegistro, nombreRegistro, codigoRegistro,
+                   modalidad, `version`
+            FROM programa
+            WHERE centroRegistro_FK = %s
+        """
 
         cursor.execute(sql, (idCentro,))
-        result = cursor.fetchall()
+        return cursor.fetchall()
 
-        return result   
     
 class Autoevaluacion:
 
