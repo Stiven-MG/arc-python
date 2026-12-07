@@ -336,3 +336,137 @@ class Roles:
 
         cursor.execute(sql, (idRegistro, idItem))
         return cursor.fetchall()
+
+class Calificacion:
+
+    def consultarEvidencias(self, idRol):
+
+        sql = """
+            SELECT
+                e.idEvidencia,
+                i.idItems,
+                i.nombreItem,
+                e.evidencia1,
+                e.evidencia2,
+                e.evidencia3,
+                e.evidencia4,
+                e.evidencia5
+            FROM asignacionusuarios a
+            INNER JOIN evidencias e
+                ON a.idEvidencia_FK = e.idEvidencia
+            INNER JOIN items i
+                ON e.idItem_FK = i.idItems
+            WHERE
+                (
+                    a.idAsigCf_FK1 = %s
+                    OR a.idAsigCf_FK2 = %s
+                    OR a.idAsigCf_FK3 = %s
+                    OR a.idAsigCf_FK4 = %s
+                )
+                AND (
+                    e.evidencia1 IS NOT NULL
+                    OR e.evidencia2 IS NOT NULL
+                    OR e.evidencia3 IS NOT NULL
+                    OR e.evidencia4 IS NOT NULL
+                    OR e.evidencia5 IS NOT NULL
+                )
+        """
+
+        cursor.execute(sql, (idRol, idRol, idRol, idRol))
+        return cursor.fetchall()
+
+    def consultarCalificaciones(self):
+        sql = """
+            SELECT
+                c.idCondicion,
+                c.nombreCondicion,
+                i.idItems,
+                i.nombreItem,
+                e.idEvidencia,
+                a.calificacion1,
+                a.calificacion2,
+                a.calificacion3,
+                a.calificacion4
+            FROM autoevaluacion a
+            INNER JOIN evidencias e
+                ON a.idEvidencia_FK = e.idEvidencia
+            INNER JOIN items i
+                ON e.idItem_FK = i.idItems
+            INNER JOIN condicion c
+                ON i.idcondicion_FK = c.idCondicion
+            ORDER BY c.idCondicion, i.idItems
+        """
+
+        cursor.execute(sql)
+        return cursor.fetchall()
+    
+    def guardarCalificacion(self, idEvidencia, idRol, nota):
+        try:
+            sql = """
+                SELECT
+                    idAsigCf_FK1,
+                    idAsigCf_FK2,
+                    idAsigCf_FK3,
+                    idAsigCf_FK4
+                FROM asignacionusuarios
+                WHERE idEvidencia_FK = %s
+            """
+
+            cursor.execute(sql, (idEvidencia,))
+            asignacion = cursor.fetchone()
+
+            if not asignacion:
+                return [False, "No existe una asignación para esta evidencia."]
+
+            campos = [
+                "calificacion1",
+                "calificacion2",
+                "calificacion3",
+                "calificacion4"
+            ]
+
+            campo = None
+
+            for i, rol in enumerate(asignacion):
+                if rol == idRol:
+                    campo = campos[i]
+                    break
+
+            if campo is None:
+                return [False, "No tienes permiso para calificar esta evidencia."]
+
+            sql = f"""
+                    SELECT {campo}
+                    FROM autoevaluacion
+                    WHERE idEvidencia_FK = %s
+                """
+
+            cursor.execute(sql, (idEvidencia,))
+            calificacionActual = cursor.fetchone()
+
+            if not calificacionActual:
+                return [False, "No existe el registro de autoevaluación."]
+
+            if calificacionActual[0] is not None:
+                return [False, "Ya has registrado una calificación para esta evidencia."]
+
+            sql = f"""
+                UPDATE autoevaluacion
+                SET {campo} = %s
+                WHERE idEvidencia_FK = %s
+            """
+
+            cursor.execute(sql, (nota, idEvidencia))
+
+            if cursor.rowcount == 0:
+                database.rollback()
+                return [False, "No se encontró el registro de autoevaluación."]
+
+            database.commit()
+
+            return [True, "Calificación guardada correctamente."]
+
+        except Exception as error:
+            database.rollback()
+            print("Error:", error)
+            return [False, "Ocurrió un error al guardar la calificación."]

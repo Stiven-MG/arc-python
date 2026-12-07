@@ -1,4 +1,4 @@
-from aseguramiento.autoevaluacion import Autoevaluacion, Roles
+from aseguramiento.autoevaluacion import Autoevaluacion, Roles, Calificacion
 
 class MenuAutoevaluacion:
                     def __init__(self):
@@ -270,71 +270,113 @@ class MenuRoles:
 
 
 class MenuCalificacion:
-                    def __init__(self):
-                        self.modelo = None
 
-                    def mostrarCondiciones(self, usuario):
+    def __init__(self, usuario):
+        self.modelo = Calificacion()
+        self.usuario = usuario
 
-                        self.modelo = Autoevaluacion(usuario[0])
+    # MOSTRAR EVIDENCIAS QUE PUEDE CALIFICAR
+    def mostrarEvidencias(self):
 
-                        condiciones = self.modelo.consultarCondiciones()
+        idRol = self.usuario[8]
 
-                        print("\nCONDICIONES DISPONIBLES")
+        evidencias = self.modelo.consultarEvidencias(idRol)
 
-                        for condicion in condiciones:
-                            print(f"Condicion: {condicion}")
+        if not evidencias:
+            print("\nNo tienes evidencias asignadas para calificar.")
+            return
 
-                        idCondicion = input("\nSeleccione el ID de la condicion: ")
+        print("\nEVIDENCIAS DISPONIBLES PARA CALIFICAR")
 
-                        items = self.modelo.consultarItems(idCondicion)
+        for evidencia in evidencias:
 
-                        if not items:
-                            print("\nNo existen items para esta condicion.")
-                            return
+            print(f"\nID evidencia: {evidencia[0]}")
+            print(f"ID ítem: {evidencia[1]}")
+            print(f"Nombre del ítem: {evidencia[2]}")
 
-                        print("\nITEMS DISPONIBLES")
+            for numero, archivo in enumerate(evidencia[3:8], start=1):
+                if archivo:
+                    print(f"Evidencia {numero}: {archivo}")
 
-                        for item in items:
-                            print(f"Item: {item}")
+    
+    def mostrarCalificaciones(self):
 
-                        idItem = input("\nSeleccione el ID del item: ")
+        calificaciones = self.modelo.consultarCalificaciones()
 
-                        self.menuCalificacion(idCondicion, idItem, usuario)
+        if not calificaciones:
+            print("\nNo hay calificaciones registradas.")
+            return
 
-                    def menuCalificacion(self, idCondicion, idItem, usuario):
+        print("\n========== CALIFICACIONES REGISTRADAS ==========")
 
-                        print(f"\nCondicion seleccionada: {idCondicion}")
-                        print(f"Item seleccionado: {idItem}")
+        for fila in calificaciones:
+            print(f"""
+            --------------------------------------------
+            Condición: {fila[1]}
+            ID ítem: {fila[2]}
+            Nombre del ítem: {fila[3]}
+            ID evidencia: {fila[4]}
 
-                        while True:
+            Evaluador 1: {fila[5] if fila[5] is not None else 'Pendiente'}
+            Evaluador 2: {fila[6] if fila[6] is not None else 'Pendiente'}
+            Evaluador 3: {fila[7] if fila[7] is not None else 'Pendiente'}
+            Evaluador 4: {fila[8] if fila[8] is not None else 'Pendiente'}
+            --------------------------------------------
+            """)
 
-                            print("""
-                            MENU DE CALIFICACION
 
-                            1. Colocar calificacion
-                            2. Ver calificaciones
-                            3. Cambiar calificacion
-                            4. Subir calificacion
-                            5. Atras
-                            """)
+    # COLOCAR CALIFICACIÓN
+    def calificarEvidencia(self):
 
-                            opcion = input("Seleccione una opcion: ")
+        idRol = self.usuario[8]
 
-                            if opcion == "1":
-                                print("\nColocar calificacion...")
+        evidencias = self.modelo.consultarEvidencias(idRol)
 
-                            elif opcion == "2":
-                                print("\nVer calificaciones...")
+        if not evidencias:
+            print("\nNo tienes evidencias asignadas para calificar.")
+            return
 
-                            elif opcion == "3":
-                                print("\nCambiar calificacion...")
+        print("\nEVIDENCIAS QUE PUEDES CALIFICAR")
 
-                            elif opcion == "4":
-                                print("\nSubir calificacion...")
+        for evidencia in evidencias:
+            print(f"\nID evidencia: {evidencia[0]}")
+            print(f"Ítem: {evidencia[2]}")
 
-                            elif opcion == "5":
-                                return
+        idEvidencia = input("\nIngrese el ID de la evidencia que desea calificar: ").strip()
 
-                            else:
-                                print("\nOpcion no valida.")
+        if not idEvidencia.isdigit():
+            print("\nDebe ingresar un ID numérico.")
+            return
+
+        idEvidencia = int(idEvidencia)
+
+        # Comprobar que la evidencia esté dentro de las permitidas
+        evidenciaSeleccionada = next(
+            (e for e in evidencias if e[0] == idEvidencia),
+            None
+        )
+
+        if evidenciaSeleccionada is None:
+            print("\nNo tienes permiso para calificar esta evidencia.")
+            return
+
+        nota = input("\nIngrese la calificación (1 a 5): ").strip().replace(",", ".")
+
+        try:
+            nota = float(nota)
+        except ValueError:
+            print("\nLa calificación debe ser numérica.")
+            return
+
+        if nota < 1 or nota > 5:
+            print("\nLa calificación debe estar entre 1 y 5.")
+            return
+
+        resultado = self.modelo.guardarCalificacion(
+            idEvidencia,
+            idRol,
+            nota
+        )
+
+        print(f"\n{resultado[1]}")
 

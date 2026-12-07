@@ -107,24 +107,43 @@ class Acciones:
     
     
     def calificacion(self, usuario):
-                    print(f"\nOk {usuario[1]} !! Te mostrare las opciones existentes:.")
-                    print("""
-                    Acciones disponibles:  
-                        * Mostrar evidencias (1)
-                        * Calificar evidencia (2)
-                        * Atras (3)
-                    """)
-                    opcion = input("Seleccione una opcion: ")
-            
-                    if opcion == "1":
-                        print(f"\nOk, estos son las evidencias existentes (limite de 10 evidencias):")
-                    elif opcion == "2":
-                        menu = MenuCalificacion()
-                        menu.menuCalificacion(usuario)
-                    elif opcion == "3":
-                        return
-                    else:
-                        print("\nOpcion no valida, intentalo de nuevo")
+
+        print(f"\n¡Ok {usuario[1]}! Te mostraré las opciones existentes.")
+
+        menu = MenuCalificacion(usuario)
+
+        while True:
+
+            print("""
+            ACCIONES DISPONIBLES
+
+            1. Mostrar evidencias
+            2. Calificar evidencia
+            3. Ver calificaciones
+            4. Atrás
+            """)
+
+            opcion = input("Seleccione una opción: ")
+
+            if opcion == "1":
+
+                print("\nEVIDENCIAS ASIGNADAS A TU ROL")
+                menu.mostrarEvidencias()
+
+            elif opcion == "2":
+
+                print("\nCALIFICAR EVIDENCIA")
+                menu.calificarEvidencia()
+
+            elif opcion == "3":
+                print("\nCALIFICACIONES")
+                menu.mostrarCalificaciones()
+                 
+            elif opcion == "4":
+                return
+
+            else:
+                print("\nOpción no válida, inténtalo de nuevo.")
 
     def renovacion(self, usuario):
                         print(f"\nOk {usuario[1]} !! Te mostrare las opciones existentes:.")
