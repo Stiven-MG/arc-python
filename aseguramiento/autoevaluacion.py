@@ -32,6 +32,23 @@ class Autoevaluacion:
     def __init__(self, idUsuario):
         self.idUsuario = idUsuario
 
+    def consultarEvidencias(self, idRegistro, idItem):
+        sql = """
+            SELECT
+                idEvidencia,
+                evidencia1,
+                evidencia2,
+                evidencia3,
+                evidencia4,
+                evidencia5
+            FROM evidencias
+            WHERE idRegistro_FK = %s
+            AND idItem_FK = %s
+        """
+
+        cursor.execute(sql, (idRegistro, idItem))
+        return cursor.fetchone()
+
     def crearEspacio(self, codigoPrograma):
         try:
             database.start_transaction()

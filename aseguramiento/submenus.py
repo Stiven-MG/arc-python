@@ -77,12 +77,32 @@ class MenuAutoevaluacion:
                             
                             elif opcion == "2":
                                 print("\nMostrando evidencias...")
+                                self.mostrarEvidencias(idRegistro, idItem)
 
                             elif opcion == "3":
                                 return
                     
                             else:
                                 print("\nOpcion no valida.")
+                    def mostrarEvidencias(self, idRegistro, idItem):
+                        evidencia = self.modelo.consultarEvidencias(
+                            idRegistro,
+                            idItem
+                        )
+
+                        if not evidencia:
+                            print("\nNo hay evidencias registradas para este ítem.")
+                            return
+
+                        print("\n========== EVIDENCIAS DEL ÍTEM ==========")
+                        print(f"ID evidencia: {evidencia[0]}")
+
+                        for numero, archivo in enumerate(evidencia[1:], start=1):
+
+                            if archivo:
+                                print(f"Evidencia {numero}: {archivo}")
+                            else:
+                                print(f"Evidencia {numero}: Sin cargar")
 
                     def registrarEvidencias(self, idRegistro, idCondicion, idItem):
 
