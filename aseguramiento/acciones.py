@@ -1,8 +1,5 @@
-from aseguramiento.autoevaluacion import Autoevaluacion
-from aseguramiento.autoevaluacion import RegistroCalificado
-from aseguramiento.autoevaluacion import Roles
-from aseguramiento.submenus import MenuCalificacion
-from aseguramiento.submenus import MenuAutoevaluacion
+from aseguramiento.autoevaluacion import Autoevaluacion, RegistroCalificado, Roles
+from aseguramiento.submenus import MenuCalificacion, MenuAutoevaluacion, MenuRoles
 class Acciones:
     def registrocalificado(self, usuario):
         print(f"\nOk {usuario[1]} !! Te mostrare las opciones existentes:")
@@ -101,11 +98,13 @@ class Acciones:
                 else:
                     print("No hay roles registrados.")
             elif opcion == "2":
-                print(f"\nOk, asignaremos roles:")
+                menu = MenuRoles()
+                menu.consultarProgramas(usuario)
             elif opcion == "3":
                 return
             else:
                 print("\nOpcion no valida, intentalo de nuevo")
+    
     
     def calificacion(self, usuario):
                     print(f"\nOk {usuario[1]} !! Te mostrare las opciones existentes:.")

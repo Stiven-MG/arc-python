@@ -249,79 +249,90 @@ class Roles:
 
         return items
 
-    def guardarRoles(self, idRegistro, idCondicion, idItem, asignaciones):
-        columnasPermitidas = [
-        "idAsigCf_FK1",
-        "idAsigCf_FK2",
-        "idAsigCf_FK3",
-        "idAsigCf_FK4"
-        ]
-
-        if not asignaciones or not all(
-        campo in columnasPermitidas for campo in asignaciones
-        ):
-            return False
-
-        campos = ", ".join(
-            f"{campo} = %s" for campo in asignaciones
-        )
-
-        valores = list(asignaciones.values())
-
-        sql = f"""
-            UPDATE items
-            SET {campos}
-            WHERE idItems = %s
-            AND idRegistro_FK = %s
-        """
-        valores = list(asignaciones.values())
-        valores.extend([idItem, idCondicion, idRegistro])
+    def guardarAsignaciones(self, idRegistro, idCondicion, idItem, idUsuario, asignaciones):
         try:
-            cursor.execute(sql, valores)
+
+            sqlEvidencia = """
+                SELECT e.idEvidencia
+                FROM evidencias e
+                INNER JOIN items i ON e.idItem_FK = i.idItems
+                WHERE e.idRegistro_FK = %s
+                AND i.idcondicion_FK = %s
+                AND e.idItem_FK = %s
+            """
+
+            cursor.execute(
+                sqlEvidencia,
+                (idRegistro, idCondicion, idItem)
+            )
+
+            evidencia = cursor.fetchone()
+
+            if not evidencia:
+                print("\nNo se encontró la evidencia del ítem seleccionado.")
+                return False
+
+            idEvidencia = evidencia[0]
+
+            sqlAsignacion = """
+                UPDATE asignacionusuarios
+                SET
+                    idAsigCf_FK1 = %s,
+                    idAsigCf_FK2 = %s,
+                    idAsigCf_FK3 = %s,
+                    idAsigCf_FK4 = %s
+                WHERE idUsuario_FK = %s
+                AND idEvidencia_FK = %s
+            """
+
+            valores = (
+                asignaciones[0],
+                asignaciones[1],
+                asignaciones[2],
+                asignaciones[3],
+                idUsuario,
+                idEvidencia
+            )
+
+            cursor.execute(sqlAsignacion, valores)
+
             database.commit()
 
-            return cursor.rowcount
-        except Exception as e:
-            print(f"Error al guardar asignaciones: {e}")
-            return False
+            return True
 
-    def registrarEvidencias(self, idRegistro, idCondicion, idItem):
-    
-            asignaciones = {}
-    
-            # Archivo 1 obligatorio
-            archivo = input("Ingrese la evidencia 1 (obligatorio): ")
-    
-            while not archivo.strip():
-                print("La evidencia 1 es obligatoria.")
-                archivo = input("Ingrese evidencia 1: ")
-    
-            asignaciones["idAsigCf_FK1"] = archivo
-    
-            # Archivos adicionales opcionales
-            for i in range(2, 6):
-    
-                respuesta = input(f"¿Desea agregar el archivo {i}? (Y/N): ").lower()
-    
-                if respuesta != "y":
-                    break
-    
-                archivo = input(f"Ingrese evidencia {i}: ")
-    
-                asignaciones[f"idAsigCf_FK{i}"] = archivo
-    
-            resultado = self.modelo.guardarAsignaciones(
-                idRegistro,
-                idCondicion,
-                idItem,
-                asignaciones
-            )
-    
-            if resultado is not False and resultado > 0:
-                print("\n¡Evidencias guardadas correctamente!")
-    
-            elif resultado == 0:
-                print("\nNo se realizaron cambios.")
-    
-            else:
-                print("\nNo fue posible guardar las evidencias.")
+        except Exception as error:
+
+            database.rollback()
+
+            print(f"\nError al guardar las asignaciones: {error}")
+
+            return False
+    def consultarAsignaciones(self, idRegistro, idItem):
+
+        sql = """
+            SELECT
+                i.idItems,
+                i.nombreItem,
+                r1.nombreSena,
+                r2.nombreSena,
+                r3.nombreSena,
+                r4.nombreSena
+            FROM asignacionusuarios a
+            INNER JOIN evidencias e
+                ON a.idEvidencia_FK = e.idEvidencia
+            INNER JOIN items i
+                ON e.idItem_FK = i.idItems
+            INNER JOIN rolsena r1
+                ON a.idAsigCf_FK1 = r1.idrolsena
+            INNER JOIN rolsena r2
+                ON a.idAsigCf_FK2 = r2.idrolsena
+            INNER JOIN rolsena r3
+                ON a.idAsigCf_FK3 = r3.idrolsena
+            INNER JOIN rolsena r4
+                ON a.idAsigCf_FK4 = r4.idrolsena
+            WHERE e.idRegistro_FK = %s
+            AND e.idItem_FK = %s
+        """
+
+        cursor.execute(sql, (idRegistro, idItem))
+        return cursor.fetchall()
