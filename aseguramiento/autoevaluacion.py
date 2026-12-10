@@ -6,13 +6,69 @@ connect = conexion.conectar()
 database = connect[0]
 cursor = connect[1]
 
+class ProgramaN:
 
+    def __init__(self, nombre="", codigo="", version=1):
+        self.nombre = nombre
+        self.codigo = codigo
+        self.version = version
+
+    def listarProgramas(self):
+
+        sql = """
+            SELECT idProgramaN, nombre, codigo, version
+            FROM programasnacional
+            ORDER BY idProgramaN DESC
+        """
+
+        cursor.execute(sql)
+        return cursor.fetchall()
+
+    def guardar(self):
+
+        sql = """
+            INSERT INTO programasnacional
+            (nombre, codigo, version)
+            VALUES (%s, %s, %s)
+        """
+
+        try:
+            cursor.execute(sql, (
+                self.nombre,
+                self.codigo,
+                self.version
+            ))
+
+            database.commit()
+
+            return [cursor.rowcount, self]
+
+        except Exception as e:
+            database.rollback()
+            print(f"Error al registrar programa: {e}")
+            return [0, self]
 class RegistroCalificado:
 
-    def __init__(self, documento="", fechaInicio=""):
-        self.documento = documento
-        self.fechaInicio = fechaInicio
+    def __init__(self, idProgramaN=0, idCentro=0, modalidad="",
+                 fechaInicio="", circular="", nombre="", codigo="", version=""):
 
+        self.idProgramaN = idProgramaN
+        self.idCentro = idCentro
+        self.modalidad = modalidad
+        self.fechaInicio = fechaInicio
+        self.circular = circular
+        self.nombre = nombre
+        self.codigo = codigo
+        self.version = version
+
+    def listarProgramasNacionales(self):
+        sql = """
+            SELECT idProgramaN, nombre, codigo, version
+            FROM programasnacional
+        """
+        cursor.execute(sql)
+        return cursor.fetchall()
+    
     def sumarMeses(self, fecha, meses):
 
         mes = fecha.month - 1 + meses
@@ -52,39 +108,83 @@ class RegistroCalificado:
         fechas = self.calcularFecha()
 
         sql = """
-            INSERT INTO registrocalificado
+            INSERT INTO programa
             (
-                acta,
+                idProgramaN_FK,
+                centroRegistro_FK,
+                modalidad,
+                formacion,
+                mesesDuracion,
                 fechaInicio,
                 fechaFinal,
                 fechaRN,
                 fechaAV1,
-                fechaAV2
+                fechaAV2,
+                circular
             )
-            VALUES (%s, %s, %s, %s, %s, %s)
+            VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
         """
 
         datos = (
-            self.documento,
+            self.idProgramaN,
+            self.idCentro,
+            self.modalidad,
+            "Tecnologo",
+            84,
             self.fechaInicio,
             fechas[0],
             fechas[1],
             fechas[2],
-            fechas[3]
+            fechas[3],
+            self.circular
         )
 
-        cursor.execute(sql, datos)
-        database.commit()
+        try:
+            cursor.execute(sql, datos)
+            database.commit()
 
-        return [cursor.rowcount, self]
+            self.mostrarResumen()
 
+            print("\n¡Registro calificado creado correctamente!")
+
+            return [cursor.rowcount, self]
+
+        except Exception as e:
+            database.rollback()
+            print(f"Error al registrar el programa: {e}")
+            return [0, self]
+    def mostrarResumen(self):
+        fechas = self.calcularFecha()
+
+        print("\n" + "=" * 45)
+        print("       RESUMEN DEL REGISTRO CALIFICADO")
+        print("=" * 45)
+
+        print(f"ID Programa nacional: {self.idProgramaN}")
+        print(f"Centro: {self.idCentro}")
+        print(f"Modalidad: {self.modalidad}")
+        print("Formación: Tecnólogo")
+        print(f"Fecha de inicio: {self.fechaInicio}")
+        print(f"Fecha de finalización: {fechas[0]}")
+        print(f"Fecha de renovación: {fechas[1]}")
+        print(f"Primera autoevaluación: {fechas[2]}")
+        print(f"Segunda autoevaluación: {fechas[3]}")
+        print(f"Circular: {self.circular}")
+
+        print("=" * 45)
     def listarRegistros(self, idCentro):
 
         sql = """
-            SELECT idRegistro, nombreRegistro, codigoRegistro,
-                   modalidad, `version`
-            FROM programa
-            WHERE centroRegistro_FK = %s
+            SELECT
+                p.idRegistro,
+                pn.nombre,
+                pn.codigo,
+                p.modalidad,
+                pn.version
+            FROM programa p
+            INNER JOIN programasnacional pn
+                ON p.idProgramaN_FK = pn.idProgramaN
+            WHERE p.centroRegistro_FK = %s
         """
 
         cursor.execute(sql, (idCentro,))
@@ -113,16 +213,19 @@ class Autoevaluacion:
         cursor.execute(sql, (idRegistro, idItem))
         return cursor.fetchone()
 
-    def crearEspacio(self, codigoPrograma):
+    def crearEspacio(self, codigoPrograma, idCentro):
         try:
             database.start_transaction()
 
             sqlPrograma = """
-                SELECT idRegistro, idDireccion_FK
-                FROM programa
-                WHERE codigoRegistro = %s
+                SELECT p.idRegistro, p.idDireccion_FK
+                FROM programa p
+                INNER JOIN programasnacional pn
+                    ON p.idProgramaN_FK = pn.idProgramaN
+                WHERE pn.codigo = %s
+                AND p.centroRegistro_FK = %s
             """
-            cursor.execute(sqlPrograma, (codigoPrograma,))
+            cursor.execute(sqlPrograma, (codigoPrograma, idCentro))
             programa = cursor.fetchone()
 
             if not programa:
@@ -204,9 +307,15 @@ class Autoevaluacion:
     def consultarProgramas(self, idCentro):
 
         sql = """
-            SELECT idRegistro, nombreRegistro, codigoRegistro
-            FROM programa  
-            WHERE centroRegistro_FK = %s
+            SELECT
+                p.idRegistro,
+                pn.nombre,
+                pn.codigo,
+                pn.version
+            FROM programa p
+            INNER JOIN programasnacional pn
+                ON p.idProgramaN_FK = pn.idProgramaN
+            WHERE p.centroRegistro_FK = %s
         """
 
         cursor.execute(sql, (idCentro,))
@@ -242,16 +351,17 @@ class Autoevaluacion:
         return items
 
     def guardarEvidencias(self, idRegistro, idCondicion, idItem, evidencias):
+
         columnasPermitidas = [
-        "evidencia1",
-        "evidencia2",
-        "evidencia3",
-        "evidencia4",
-        "evidencia5"
+            "evidencia1",
+            "evidencia2",
+            "evidencia3",
+            "evidencia4",
+            "evidencia5"
         ]
 
         if not evidencias or not all(
-        campo in columnasPermitidas for campo in evidencias
+            campo in columnasPermitidas for campo in evidencias
         ):
             return False
 
@@ -260,25 +370,24 @@ class Autoevaluacion:
         )
 
         valores = list(evidencias.values())
+        valores.extend([idItem, idRegistro])
 
         sql = f"""
-            UPDATE items
+            UPDATE evidencias
             SET {campos}
-            WHERE idItems = %s
-            AND idcondicion_FK = %s
+            WHERE idItem_FK = %s
             AND idRegistro_FK = %s
         """
-        valores = list(evidencias.values())
-        valores.extend([idItem, idCondicion, idRegistro])
+
         try:
             cursor.execute(sql, valores)
             database.commit()
-
             return cursor.rowcount
+
         except Exception as e:
+            database.rollback()
             print(f"Error al guardar evidencias: {e}")
             return False
-
 class Roles:
     def listarRoles(self):
         sql = """
@@ -293,10 +402,16 @@ class Roles:
     def consultarProgramas(self, idCentro):
     
             sql = """
-                SELECT idRegistro, nombreRegistro, codigoRegistro
-                FROM programa  
-                WHERE centroRegistro_FK = %s
-            """
+                SELECT
+                    p.idRegistro,
+                    pn.nombre,
+                    pn.codigo,
+                    pn.version
+                FROM programa p
+                INNER JOIN programasnacional pn
+                    ON p.idProgramaN_FK = pn.idProgramaN
+                WHERE p.centroRegistro_FK = %s 
+                """
     
             cursor.execute(sql, (idCentro,))
             registros = cursor.fetchall()
@@ -317,22 +432,28 @@ class Roles:
         return condiciones
 
     # CONSULTAR ITEMS SEGUN LA CONDICION
-    def consultarItems(self, idCondicion):
+    def consultarItems(self, idRegistro, idCondicion):
 
         sql = """
-            SELECT idItems, nombreItem
-            FROM items
-            WHERE idcondicion_FK = %s
+            SELECT
+                i.idItems,
+                i.nombreItem
+            FROM items i
+            INNER JOIN evidencias e
+                ON i.idItems = e.idItem_FK
+            WHERE e.idRegistro_FK = %s
+            AND i.idcondicion_FK = %s
         """
 
-        cursor.execute(sql, (idCondicion,))
-        items = cursor.fetchall()
-
-        return items
+        cursor.execute(sql, (idRegistro, idCondicion))
+        return cursor.fetchall()
 
     def guardarAsignaciones(self, idRegistro, idCondicion, idItem, idUsuario, asignaciones):
         try:
-
+            print("ID Registro:", idRegistro)
+            print("ID Condición:", idCondicion)
+            print("ID Item:", idItem)
+            print("ID Usuario:", idUsuario)
             sqlEvidencia = """
                 SELECT e.idEvidencia
                 FROM evidencias e
@@ -348,7 +469,7 @@ class Roles:
             )
 
             evidencia = cursor.fetchone()
-
+            print("Evidencia encontrada:", evidencia)
             if not evidencia:
                 print("\nNo se encontró la evidencia del ítem seleccionado.")
                 return False
@@ -375,7 +496,10 @@ class Roles:
                 idEvidencia
             )
 
-            cursor.execute(sqlAsignacion, valores)
+            if cursor.rowcount == 0:
+                database.rollback()
+                print("\nNo se encontró la asignación del usuario para esta evidencia.")
+                return False
 
             database.commit()
 
@@ -399,17 +523,17 @@ class Roles:
                 r3.nombreSena,
                 r4.nombreSena
             FROM asignacionusuarios a
-            INNER JOIN evidencias e
+            LEFT JOIN evidencias e
                 ON a.idEvidencia_FK = e.idEvidencia
-            INNER JOIN items i
+            LEFT JOIN items i
                 ON e.idItem_FK = i.idItems
-            INNER JOIN rolsena r1
+            LEFT JOIN rolsena r1
                 ON a.idAsigCf_FK1 = r1.idrolsena
-            INNER JOIN rolsena r2
+            LEFT JOIN rolsena r2
                 ON a.idAsigCf_FK2 = r2.idrolsena
-            INNER JOIN rolsena r3
+            LEFT JOIN rolsena r3
                 ON a.idAsigCf_FK3 = r3.idrolsena
-            INNER JOIN rolsena r4
+            LEFT JOIN rolsena r4
                 ON a.idAsigCf_FK4 = r4.idrolsena
             WHERE e.idRegistro_FK = %s
             AND e.idItem_FK = %s

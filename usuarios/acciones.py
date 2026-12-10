@@ -1,5 +1,6 @@
 import usuarios.usuario as modelo
 import aseguramiento.acciones
+from aseguramiento.autoevaluacion import Roles
 class Acciones:
     
     def registro(self):
@@ -32,11 +33,30 @@ class Acciones:
             - Centro de Comercio y Servicios (2)
             - Centro de Teleinformática y Producción Industrial (3)
         """)
-        rol = input("""¿Cual es su rol en el sena?: 
-            - Aseguramiento de la calidad (1)
-            - Instructor (2)
-            - Coordinador (3)
-        """)
+        roles = Roles().listarRoles()
+
+        print("\nROLES DISPONIBLES")
+
+        if not roles:
+            print("No hay roles registrados.")
+            return
+
+        for rol in roles:
+            print(f"ID: {rol[0]} | Rol: {rol[1]}")
+
+        while True:
+            try:
+                rol = int(input("\nSeleccione el ID de su rol: "))
+
+                rolesDisponibles = [r[0] for r in roles]
+
+                if rol in rolesDisponibles:
+                    break
+                else:
+                    print("Seleccione un ID de rol válido.")
+
+            except ValueError:
+                print("Debe ingresar un número.")
 
         password = input("Digita la contraseña: ")
 
@@ -64,4 +84,4 @@ class Acciones:
                 hazEl.mostrarMenu(login)
 
         except Exception as e:
-             print(f"\nLogin incorrecto!! Intentalo mas tarde")
+            print(f"\nError: {e}")

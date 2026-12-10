@@ -18,7 +18,6 @@ class Usuario:
         self.centro = centro
         self.rol = rol
         self.password = password
-        
 
     def registrar(self):
         # fecha = datetime.datetime.now()
